@@ -165,6 +165,12 @@ def parse_mapping(data: dict) -> Mapping:
     if not fields and not any("target.fields" in e for e in errors):
         errors.append("target.fields: must list at least one field")
 
+    blank_tokens = rules.get("blank_tokens")
+    if blank_tokens is None:
+        blank_tokens = DEFAULT_BLANK_TOKENS
+    elif not isinstance(blank_tokens, (list, tuple)):
+        errors.append("rules.blank_tokens: must be a list")
+
     if errors:
         raise MappingError("invalid mapping:\n  - " + "\n  - ".join(errors))
 
@@ -172,7 +178,7 @@ def parse_mapping(data: dict) -> Mapping:
         source_columns=source_columns,
         fields=fields,
         require_any=require_any,
-        blank_tokens=[str(t).strip().lower() for t in rules.get("blank_tokens", DEFAULT_BLANK_TOKENS)],
+        blank_tokens=[str(t).strip().lower() for t in blank_tokens],
         ignore_email_plus_tags=bool(rules.get("ignore_email_plus_tags", True)),
         audit_column=target.get("audit_column"),
     )
